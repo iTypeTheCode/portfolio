@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#000">
+    <title>About | Zac Petty</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --butter: #f5d365;
+            --bg: #ffffff;
+            --ink: #23343b;
+            --paper: #ffffff;
+            --shadow: 0 6px 16px rgba(43,47,61,.14);
+
+            /* Where the camera's screen sits on cameradiagramfaded.webp, as % of the image
+               (measured values from your homestyle.css). */
+            --screen-left: 28.87%;
+            --screen-top: 9.46%;
+            --screen-width: 64.37%;
+            --screen-height: 78.7%;
+        }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+        @font-face {
+            font-family: "PPEditorial";
+            src: url("./Fonts/PPEditorialNew-Regular.otf") format("opentype");
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Fredoka', system-ui, sans-serif;
+            line-height: 1.6;
+        }
+
+        /* --- HERO BAND --- */
+        .hero {
+            position: relative;
+            background: #000;
+            color: #fff;
+            text-align: center;
+            padding: calc(96px + env(safe-area-inset-top)) 20px 56px;
+        }
+        .hero .eyebrow {
+            margin: 0 0 8px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.32em;
+            opacity: .9;
+        }
+        .hero h1 {
+            margin: 0;
+            font-family: 'PPEditorial', Georgia, serif;
+            font-size: clamp(44px, 14vw, 64px);
+            font-weight: 400;
+            line-height: 1;
+            letter-spacing: -0.01em;
+        }
+
+        /* --- MENU (same as the gallery page) --- */
+        .menu {
+            position: absolute;
+            top: calc(16px + env(safe-area-inset-top));
+            right: calc(16px + env(safe-area-inset-right));
+            z-index: 20;
+        }
+        .menu-btn {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            color: #fff;
+            border: 1.5px solid rgba(255,255,255,.9);
+            border-radius: 999px;
+            background: rgba(255,255,255,.08);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .menu-btn:focus-visible { outline: 2px solid var(--butter); outline-offset: 3px; }
+
+        .menu-icon { position: relative; width: 18px; height: 12px; }
+        .menu-icon span {
+            position: absolute;
+            left: 0; right: 0;
+            height: 1.5px;
+            background: #fff;
+            border-radius: 2px;
+            transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .2s ease, top .35s cubic-bezier(.2,.8,.2,1);
+        }
+        .menu-icon span:nth-child(1) { top: 0; }
+        .menu-icon span:nth-child(2) { top: 5px; }
+        .menu-icon span:nth-child(3) { top: 10px; }
+        .menu.open .menu-icon span:nth-child(1) { top: 5px; transform: rotate(45deg); }
+        .menu.open .menu-icon span:nth-child(2) { opacity: 0; }
+        .menu.open .menu-icon span:nth-child(3) { top: 5px; transform: rotate(-45deg); }
+
+        .menu-panel {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 170px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border: 1.5px solid rgba(255,255,255,.9);
+            border-radius: 22px;
+            background: rgba(0,0,0,.6);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+
+            transform-origin: top right;
+            opacity: 0;
+            transform: translateY(-8px) scale(.94);
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity .25s ease,
+                        transform .35s cubic-bezier(.2,.8,.2,1),
+                        visibility 0s linear .35s;
+        }
+        .menu.open .menu-panel {
+            opacity: 1;
+            transform: none;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity .25s ease,
+                        transform .35s cubic-bezier(.2,.8,.2,1),
+                        visibility 0s;
+        }
+        .menu-panel a {
+            display: block;
+            padding: 12px 18px;
+            border-radius: 14px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            -webkit-tap-highlight-color: transparent;
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity .25s ease, transform .3s ease, background .2s ease;
+        }
+        .menu.open .menu-panel a { opacity: 1; transform: none; }
+        .menu.open .menu-panel a:nth-child(1) { transition-delay: .06s, .06s, 0s; }
+        .menu.open .menu-panel a:nth-child(2) { transition-delay: .11s, .11s, 0s; }
+        .menu.open .menu-panel a:nth-child(3) { transition-delay: .16s, .16s, 0s; }
+        .menu-panel a:hover,
+        .menu-panel a:focus-visible { background: rgba(255,255,255,.18); outline: none; }
+        .menu-panel a[aria-current="page"] { color: var(--butter); }
+
+        /* --- CONTENT --- */
+        main {
+            width: min(100%, 900px);
+            margin: 0 auto;
+            padding: 0 calc(20px + env(safe-area-inset-right)) 0 calc(20px + env(safe-area-inset-left));
+        }
+        section { padding: 48px 0 8px; }
+        h2 {
+            margin: 0 0 16px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .intro {
+            display: grid;
+            gap: 24px;
+            justify-items: center;
+            text-align: center;
+        }
+        .headshot {
+            width: 150px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #ddd;
+            box-shadow: var(--shadow);
+        }
+        .headshot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .intro .role {
+            margin: 0 0 12px;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            opacity: .7;
+        }
+        .intro p { margin: 0 0 14px; }
+
+        /* --- CAMERA SLIDESHOW --- */
+        .camera {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            margin: 24px auto 0;
+            line-height: 0;
+        }
+        @media (max-width: 600px) { .camera { max-width: 360px; } }
+        .camera-body { width: 100%; height: auto; display: block; }
+        .camera-screen {
+            position: absolute;
+            left: var(--screen-left);
+            top: var(--screen-top);
+            width: var(--screen-width);
+            height: var(--screen-height);
+            overflow: hidden;
+            background: #111;
+            border-radius: 1.5%;
+        }
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity .8s ease;
+        }
+        .slide.active { opacity: 1; }
+        .caption {
+            margin: 18px auto 0;
+            max-width: 560px;
+            text-align: center;
+        }
+
+        /* --- BUTTONS --- */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            padding: 40px 0 8px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 999px;
+            border: 1.5px solid var(--ink);
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            -webkit-tap-highlight-color: transparent;
+            transition: background .2s ease, transform .2s ease;
+        }
+        .btn.primary { background: var(--butter); border-color: var(--butter); }
+        .btn:hover { transform: translateY(-2px); }
+
+        footer {
+            padding: 40px 20px calc(40px + env(safe-area-inset-bottom));
+            text-align: center;
+            font-size: 14px;
+            opacity: .6;
+        }
+
+        @media (min-width: 700px) {
+            .intro { grid-template-columns: 180px 1fr; justify-items: start; text-align: left; gap: 36px; align-items: center; }
+            .headshot { width: 180px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .menu-icon span, .menu-panel, .menu-panel a, .slide, .btn {
+                transition-duration: .01s !important; transition-delay: 0s !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <nav class="menu" id="menu" aria-label="Site menu">
+            <button class="menu-btn" id="menuBtn" type="button"
+                    aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel">
+                <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+            </button>
+            <div class="menu-panel" id="menuPanel">
+                <a href="about.html" aria-current="page">About</a>
+                <a href="3gallery.html#allHeading">Browse</a>
+                <a href="index.html#contact">Contact</a>
+            </div>
+        </nav>
+
+        <p class="eyebrow">ABOUT</p>
+        <h1>Zac Petty</h1>
+    </header>
+
+    <main>
+        <!-- INTRO -->
+        <section class="intro">
+            <div class="headshot">
+                <img src="Images/profilephoto.webp" alt="Zac Petty">
+            </div>
+            <div>
+                <p class="role">Software Developer · Graphic Designer · Photographer</p>
+                <p>
+                    My journey as a software developer started in middle school where my
+                    favorite things to do were drawing comic books and making my own video
+                    games. Being creative was my outlet&mdash;if I wasn't drawing it on paper I
+                    was modeling it in a beginner friendly game engine.
+                </p>
+                <p>
+                    My mom was a web designer, and watching the code become fancy webpages on the
+                    computer always fascinated me. Eventually my skill evolved from coding video
+                    games to websites, to software. Photography was a hobby I picked up during
+                    covid, and my eagerness to make my work by hand led me to learn graphic design.
+                </p>
+            </div>
+        </section>
+
+        <!-- CAMERA -->
+        <section id="camera">
+            <h2>My camera</h2>
+            <div class="camera">
+                <img class="camera-body" src="Images/cameradiagramfaded.webp" alt="Back of my camera">
+                <div class="camera-screen" id="cameraScreen">
+                    <img class="slide active" src="Images/NewGallery_2/1small.webp" alt="Photo 1">
+                    <img class="slide" src="Images/NewGallery_2/2small.webp" alt="Photo 2" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/3small.webp" alt="Photo 3" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/4small.webp" alt="Photo 4" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/5small.webp" alt="Photo 5" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/6small.webp" alt="Photo 6" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/7small.webp" alt="Photo 7" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/8small.webp" alt="Photo 8" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/9small.webp" alt="Photo 9" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/10small.webp" alt="Photo 10" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/11small.webp" alt="Photo 11" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/12small.webp" alt="Photo 12" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/13small.webp" alt="Photo 13" loading="lazy">
+                    <img class="slide" src="Images/NewGallery_2/14small.webp" alt="Photo 14" loading="lazy">
+                </div>
+            </div>
+            <p class="caption">
+                <!-- Write about your camera here: model, lenses, what you like to shoot -->
+                The Fujifilm X100VI is what I shoot with. The compact body and fixed lens
+                make it easy for me to capture candid moments, while being powerful enough
+                for professional work. After shooting with 35mm for years Fujifilm's built in
+                film simulations were a no brainer.
+            </p>
+        </section>
+
+        <div class="actions">
+            <a class="btn primary" href="3gallery.html#allHeading">Browse photos</a>
+            <a class="btn" href="index.html#contact">Get in touch</a>
+        </div>
+    </main>
+
+    <footer>Developed by Zac Petty</footer>
+
+    <script>
+        const $ = id => document.getElementById(id);
+
+        // MENU
+        const menu = $('menu'), menuBtn = $('menuBtn');
+        function setMenu(open) {
+            menu.classList.toggle('open', open);
+            menuBtn.setAttribute('aria-expanded', open);
+            menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        }
+        menuBtn.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+        menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+        document.addEventListener('click', e => { if (!menu.contains(e.target)) setMenu(false); });
+        window.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); menuBtn.focus(); }
+        });
+
+        // CAMERA SCREEN SLIDESHOW
+        (function () {
+            const slides = document.querySelectorAll('#cameraScreen .slide');
+            if (slides.length < 2) return;
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            let i = 0, timer = null;
+            const next = () => {
+                slides[i].classList.remove('active');
+                i = (i + 1) % slides.length;
+                slides[i].classList.add('active');
+            };
+            const start = () => { if (!timer) timer = setInterval(next, 3000); };
+            const stop = () => { clearInterval(timer); timer = null; };
+            // only run while the camera is on screen (saves battery on phones)
+            new IntersectionObserver(es => es[0].isIntersecting ? start() : stop(), { threshold: 0.2 })
+                .observe(document.querySelector('.camera'));
+        })();
+    </script>
+</body>
+</html>
